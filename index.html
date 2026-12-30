@@ -27,3 +27,9 @@ async function sendMsg(){let t=$("text").value.trim();if(!t)return;$("text").val
 function back(){if(unsub)unsub();showHome()}
 async function logout(){await auth.signOut();location.reload()}
 </script></body></html> 
+<script>
+let p=document.createElement("input");p.id="pass";p.type="password";p.placeholder="كلمة السر 6 على الأقل";document.getElementById("phone").after(p);
+document.querySelector("#login button").textContent="دخول / إنشاء حساب";
+window.sendCode=async()=>{let ph=norm(document.getElementById("phone").value),ps=document.getElementById("pass").value,em=ph.replace("+","")+"@alzoz.app";localStorage.phone=ph;try{await auth.signInWithEmailAndPassword(em,ps)}catch(e){if(e.code=="auth/user-not-found"||e.code=="auth/invalid-credential"){try{await auth.createUserWithEmailAndPassword(em,ps)}catch(x){document.getElementById("err").textContent="كلمة السر غلط أو قصيرة، خليها 6 على الأقل"}}else document.getElementById("err").textContent="اتأكد من الرقم وكلمة السر"}};
+window.saveName=async()=>{await db.collection("users").doc(me.uid).set({name:document.getElementById("name").value,phone:localStorage.phone});showHome()};
+</script>
