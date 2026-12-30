@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الزوز شات</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#ece5dd}
+#login{max-width:400px;margin:40px auto;background:#fff;padding:25px;border-radius:15px;text-align:center}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:17px}
+button{background:#00a884;color:#fff;border:0;padding:13px 20px;border-radius:10px;font-size:17px;cursor:pointer}
+header{background:#008069;color:#fff;padding:15px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
+.user{background:#fff;padding:16px;margin:8px;border-radius:12px;font-size:19px;cursor:pointer}
+#chat{display:none;height:100vh;flex-direction:column}
+#msgs{flex:1;overflow:auto;padding:15px}
+.m{max-width:75%;padding:10px 14px;margin:7px;border-radius:12px;background:#fff;width:fit-content;white-space:pre-wrap}
+.me{background:#d9fdd3;margin-right:auto}
+#send{display:flex;gap:8px;padding:10px;background:#f0f0f0}
+#send input{margin:0}.hidden{display:none}
+#search{display:flex;gap:8px;padding:10px}#search input{margin:0}
+</style>
+</head>
+<body>
+<div id="login">
+<h1>💬 الزوز شات</h1>
+<p>ادخل رقم موبايلك وهيجيلك كود في رسالة</p>
+<input id="phone" placeholder="01xxxxxxxxx" inputmode="tel">
+<button onclick="sendCode()">ابعت الكود</button>
+<div id="codeBox" class="hidden">
+<input id="code" placeholder="الكود اللي وصلك" inputmode="numeric">
+<button onclick="verify()">دخول</button>
+</div>
+<div id="nameBox" class="hidden">
+<input id="name" placeholder="اسمك ايه؟">
+<button onclick="saveName()">ابدأ الشات</button>
+</div>
+<p id="err" style="color:red"></p><div id="recaptcha"></div>
+</div>
+<div id="home" class="hidden">
+<header><span>الزوز شات</span><span onclick="logout()" style="cursor:pointer;font-size:16px">خروج</span></header>
+<div id="search"><input id="searchPhone" placeholder="اكتب رقم الشخص 01xxxxxxxxx"><button onclick="searchUser()">دور</button></div>
+<div id="users"></div>
+</div>
+<div id="chat">
+<header><span id="chatName"></span><span onclick="back()" style="cursor:pointer">⬅ رجوع</span></header>
+<div id="msgs"></div>
+<div id="send"><input id="text" placeholder="اكتب رسالة..."><button onclick="sendMsg()">ابعت</button></div>
+</div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDjul20SMQpwsfI0yMjfk1i1SZXxMVcOUQ",authDomain:"alzoz-chat-1ada8.firebaseapp.com",projectId:"alzoz-chat-1ada8",storageBucket:"alzoz-chat-1ada8.firebasestorage.app",messagingSenderId:"214560904502",appId:"1:214560904502:web:fa6076fb4745f516324f97"});
+const auth=firebase.auth(),db=firebase.firestore();
+let me=null,myName="",other=null,unsub=null,confirmResult=null,history=[];
+window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha",{size:"invisible"});
+function norm(p){p=p.trim().replace(/\s/g,"");if(p.startsWith("0"))p="+20"+p.slice(1);if(!p.startsWith("+"))p="+20"+p;return p;}
+async function sendCode(){try{confirmResult=await auth.signInWithPhoneNumber(norm(document.getElementById("phone").value),window.recaptchaVerifier);document.getElementById("codeBox").classList.remove("hidden");}catch(e){document.getElementById("err").textContent="حصلت مشكلة: "+e.message;}}
+async function verify(){try{await confirmResult.confirm(document.getElementById("code").value.trim());}catch(e){document.getElementById("err").textContent="الكود غلط، جرب تاني";}}
+auth.onAuthStateChanged(async u=>{if(!u)return;me=u;let d=await db.collection("users").doc(u.uid).get();if(d.exists){myName=d.data().name;showHome();}else document.getElementById("nameBox").classList.remove("hidden");});
+async function saveName(){myName=document.getElementById("name").value.trim()||"بدون اسم";await db.collection("users").doc(me
