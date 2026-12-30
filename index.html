@@ -26,4 +26,4 @@ function openChat(uid,name){other=uid;$("chatName").textContent=name;$("home").c
 async function sendMsg(){let t=$("text").value.trim();if(!t)return;$("text").value="";await db.collection("chats").doc([me.uid,other].sort().join("_")).collection("msgs").add({text:t,from:me.uid,time:firebase.firestore.FieldValue.serverTimestamp()})}
 function back(){if(unsub)unsub();showHome()}
 async function logout(){await auth.signOut();location.reload()}
-</script></body></html>
+</script></body></html> 
